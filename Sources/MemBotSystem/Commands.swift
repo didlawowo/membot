@@ -10,8 +10,8 @@ public enum Commands {
     await run("/bin/launchctl", ["list"]).map(parseLaunchctlList)
   }
 
-  /// stdout, or `nil` on launch error, non-zero exit, or the 10 s time limit.
-  static func run(_ path: String, _ args: [String]) async -> String? {
+  /// stdout, or `nil` on launch error, non-zero exit, or the time limit.
+  static func run(_ path: String, _ args: [String], timeout: Double = 10) async -> String? {
     await withCheckedContinuation { cont in
       DispatchQueue.global().async {
         let process = Process()
@@ -23,7 +23,7 @@ public enum Commands {
         process.standardInput = FileHandle.nullDevice
         do { try process.run() } catch { return cont.resume(returning: nil) }
         let timer = DispatchWorkItem { if process.isRunning { process.terminate() } }
-        DispatchQueue.global().asyncAfter(deadline: .now() + 10, execute: timer)
+        DispatchQueue.global().asyncAfter(deadline: .now() + timeout, execute: timer)
         // Read before waiting so a full pipe cannot deadlock the child.
         let data = pipe.fileHandleForReading.readDataToEndOfFile()
         process.waitUntilExit()

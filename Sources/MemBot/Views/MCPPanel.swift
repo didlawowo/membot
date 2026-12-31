@@ -6,6 +6,7 @@ struct MCPPanel: View {
   let relays: [MCPRelay]
   let now: Date
   let query: String
+  @State private var collapsed = Set<String>()
   @State private var solidOnly = false
   @State private var externalOnly = false
   @State private var request: [MCPRelay] = []
@@ -46,8 +47,22 @@ struct MCPPanel: View {
         ContentUnavailableView("Aucun relais visible", systemImage: "magnifyingglass",
           description: Text(relays.isEmpty ? "Aucun serveur MCP local reconnu pour cet utilisateur." : "La recherche ou les filtres masquent les relais."))
       } else {
-        List(visible) { relay in
-          relayRow(relay).padding(.vertical, 7)
+        List(MCPGroup.groups(visible)) { group in
+          DisclosureGroup(isExpanded: Binding(
+            get: { !collapsed.contains(group.id) },
+            set: { if $0 { collapsed.remove(group.id) } else { collapsed.insert(group.id) } }
+          )) {
+            ForEach(group.relays) { relay in
+              relayRow(relay).padding(.vertical, 7)
+            }
+          } label: {
+            HStack {
+              Text(group.id).font(.headline)
+              Text("\(group.relays.count) relais").foregroundStyle(.secondary)
+              Spacer()
+              Text(memoryAmount(group.total, partial: group.partial)).monospacedDigit().bold()
+            }.padding(.vertical, 8)
+          }
         }.listStyle(.plain)
       }
     }
@@ -79,8 +94,8 @@ struct MCPPanel: View {
         .frame(width: 26)
       VStack(alignment: .leading, spacing: 5) {
         HStack {
-          Text(relay.server).font(.headline)
-          Text(relay.project).foregroundStyle(.secondary)
+          Text(relay.project).font(.headline)
+          Text(relay.footprint.map(formatBytes) ?? "—").monospacedDigit().foregroundStyle(.secondary)
         }
         Text(relay.directory.map(tilde) ?? "Chemin indisponible")
           .font(.caption).foregroundStyle(.secondary).truncationMode(.middle)

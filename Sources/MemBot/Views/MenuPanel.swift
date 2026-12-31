@@ -75,6 +75,14 @@ struct MenuPanel: View {
       row(Label("Gérer les relais MCP", systemImage: "cable.connector"), String(model.relays.count))
         .padding(.vertical, 5).contentShape(Rectangle())
     }.buttonStyle(.plain).foregroundStyle(Color.accentColor)
+    Button {
+      model.search = ""
+      model.filter = .vscode
+      openMain()
+    } label: {
+      Label("Mémoire par fenêtre VS Code", systemImage: "macwindow.on.rectangle")
+        .padding(.vertical, 5)
+    }.buttonStyle(.plain).foregroundStyle(Color.accentColor)
     header("MÉMOIRE PAR GROUPE")
     ForEach(state.groups.prefix(6)) { g in
       let open = expanded.contains(g.id)

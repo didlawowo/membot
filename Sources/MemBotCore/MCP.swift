@@ -3,6 +3,7 @@ import Foundation
 /// One local server process, regardless of how many descriptors share a socket.
 public struct MCPRelay: Identifiable, Sendable {
   public let id: ProcessKey
+  public let footprint: UInt64?
   public let server: String
   public let agent: String
   public let parent: ProcessKey?
@@ -57,7 +58,7 @@ public struct MCPRelay: Identifiable, Sendable {
       let integrated = solid && p.cwd?.contains("/SolidCraft/agent-chat/") == true
       let direct = clients.contains(parent?.name.lowercased() ?? "")
       let sockets = p.sockets.map { Set($0.filter { $0.proto == .tcp && !$0.isListening && $0.remotePort != nil }) }
-      return MCPRelay(id: p.key, server: server, agent: agent, parent: parent?.key,
+      return MCPRelay(id: p.key, footprint: p.footprint, server: server, agent: agent, parent: parent?.key,
                       directory: p.cwd, connections: sockets, integrated: integrated,
                       canDisconnect: direct && !integrated && p.cwd?.hasPrefix("/") == true
                         && !args.contains(where: { $0 == "--http" || $0.hasPrefix("--http=") }) && (solid || isServerName(name)))
@@ -87,5 +88,17 @@ public struct MCPRelay: Identifiable, Sendable {
       if isServerName(package) { return package }
     }
     return nil
+  }
+}
+
+public struct MCPGroup: Identifiable, Sendable {
+  public let id: String
+  public let relays: [MCPRelay]
+  public var total: UInt64 { relays.compactMap(\.footprint).reduce(0, +) }
+  public var partial: Bool { relays.contains { $0.footprint == nil } }
+
+  public static func groups(_ relays: [MCPRelay]) -> [MCPGroup] {
+    Dictionary(grouping: relays, by: \.server).map { MCPGroup(id: $0.key, relays: $0.value) }
+      .sorted { ($0.id == "SolidCraft" ? 0 : 1, $0.id) < ($1.id == "SolidCraft" ? 0 : 1, $1.id) }
   }
 }
