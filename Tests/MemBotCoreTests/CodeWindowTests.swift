@@ -58,7 +58,7 @@ private let samples: [Int32: ProcessSample] = [
 }
 
 @Test func mcpGroupingKeepsFilteredTotals() {
-  let processes = [
+  let processes: [Int32: ProcessSample] = [
     25: proc(25, ppid: 1, name: "SolidCraft", footprint: 100, args: ["SolidCraft", "--cli", "mcp"]),
     26: proc(26, ppid: 1, name: "SolidCraft", footprint: 200, args: ["SolidCraft", "--cli", "mcp"]),
     27: proc(27, ppid: 1, name: "demo-mcp", footprint: nil, args: ["demo-mcp"])
