@@ -77,6 +77,7 @@ struct ProcessTable: View {
 }
 
 struct StatusCell: View {
+  @Environment(\.colorScheme) private var scheme
   let status: ProcessStatus?
   let now: Date
 
@@ -91,7 +92,7 @@ struct StatusCell: View {
 
   private func color(_ s: ProcessStatus) -> Color {
     switch s {
-    case .active: Color(red: 0x3f / 255, green: 0xb9 / 255, blue: 0x6b / 255)
+    case .active: UsagePalette.normal(scheme)
     case .idle: .gray
     case .candidate: Color(red: 0xf0 / 255, green: 0xa4 / 255, blue: 0x3a / 255)
     }

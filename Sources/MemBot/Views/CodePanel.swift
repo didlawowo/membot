@@ -8,6 +8,7 @@ func memoryAmount(_ bytes: UInt64, partial: Bool) -> String {
 }
 
 struct CodePanel: View {
+  @Environment(\.colorScheme) private var scheme
   let state: MonitorState
   let query: String
   @State private var inventory: CodeInventory?
@@ -54,7 +55,7 @@ struct CodePanel: View {
                 Text(memoryAmount(window.total, partial: window.partial)).monospacedDigit().bold()
               }
               ProgressView(value: Double(window.total), total: max(1, Double(visible.first?.total ?? 0)))
-                .progressViewStyle(.linear)
+                .progressViewStyle(.linear).tint(UsagePalette.memory(scheme))
               HStack {
                 if window.number >= 0 { Text("Fenêtre \(window.number) · \(window.tasks.count) processus") }
                 if window.estimated { Text("Estimation") }

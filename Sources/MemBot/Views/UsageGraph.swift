@@ -4,6 +4,7 @@ import MemBotCore
 
 /// Memory (top) and CPU (bottom) for the last 10 minutes, on one shared time axis.
 struct UsageGraph: View {
+  @Environment(\.colorScheme) private var scheme
   let points: [HistoryPoint]
   let end: Date
   let footprint: UInt64?
@@ -17,7 +18,7 @@ struct UsageGraph: View {
     VStack(alignment: .leading, spacing: 8) {
       Chart(points, id: \.time) {
         LineMark(x: .value("Heure", $0.time), y: .value("MB", Double($0.footprint) / 1_048_576))
-          .foregroundStyle(Color(red: 0x5a / 255, green: 0xa9 / 255, blue: 1))
+          .foregroundStyle(UsagePalette.memory(scheme))
       }
       .chartXScale(domain: domain)
       .chartXAxis { timeAxis(labels: false) }
@@ -26,7 +27,7 @@ struct UsageGraph: View {
       .frame(height: 80)
       Chart(points, id: \.time) {
         LineMark(x: .value("Heure", $0.time), y: .value("CPU %", $0.cpuPercent))
-          .foregroundStyle(Color(red: 0x3f / 255, green: 0xb9 / 255, blue: 0x6b / 255))
+          .foregroundStyle(UsagePalette.normal(scheme))
       }
       .chartXScale(domain: domain)
       .chartXAxis { timeAxis(labels: true) }
@@ -36,7 +37,7 @@ struct UsageGraph: View {
       Text("mémoire \(footprint.map(formatBytes) ?? "indisponible") · CPU \(points.last.map { "\(Int($0.cpuPercent.rounded()))%" } ?? "indisponible")")
         .font(.caption).foregroundStyle(.secondary)
     }
-    .padding(6).background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 6))
+    .padding(6).background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 6))
   }
 
   // Same time marks on both charts; labels only under the lower one.

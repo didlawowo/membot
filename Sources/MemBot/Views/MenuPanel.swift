@@ -23,11 +23,12 @@ struct MenuPanel: View {
         Spacer()
         SettingsLink { Text("Réglages…") }
         Button("Quitter MemBot") { NSApp.terminate(nil) }
-      }.buttonStyle(.plain).foregroundStyle(.secondary)
+      }.buttonStyle(.plain).foregroundStyle(.primary)
     }
     .font(.system(size: 12))
     .padding(.horizontal, 14).padding(.vertical, 12)
     .frame(width: 380)
+    .background(Color(nsColor: .windowBackgroundColor).ignoresSafeArea())
     .onAppear {
       model.visibleSurfaces += 1
       order = candidateKeys
@@ -55,7 +56,7 @@ struct MenuPanel: View {
   }
 
   private func header(_ s: String) -> some View {
-    Text(s).font(.system(size: 10)).foregroundStyle(.secondary).padding(.top, 8)
+    Text(s).font(.system(size: 11, weight: .semibold)).foregroundStyle(.primary).padding(.top, 8)
   }
 
   @ViewBuilder private func content(_ state: MonitorState) -> some View {
@@ -74,15 +75,16 @@ struct MenuPanel: View {
     } label: {
       row(Label("Gérer les relais MCP", systemImage: "cable.connector"), String(model.relays.count))
         .padding(.vertical, 5).contentShape(Rectangle())
-    }.buttonStyle(.plain).foregroundStyle(Color.accentColor)
+    }.buttonStyle(MenuShortcut())
     Button {
       model.search = ""
       model.filter = .vscode
       openMain()
     } label: {
       Label("Mémoire par fenêtre VS Code", systemImage: "macwindow.on.rectangle")
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 5)
-    }.buttonStyle(.plain).foregroundStyle(Color.accentColor)
+    }.buttonStyle(MenuShortcut())
     header("MÉMOIRE PAR GROUPE")
     ForEach(state.groups.prefix(6)) { g in
       let open = expanded.contains(g.id)
@@ -118,11 +120,28 @@ struct MenuPanel: View {
         }
       }
       .padding(.horizontal, 8).padding(.vertical, 6)
-      .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
+      .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 8))
     }
     if ev.candidates.count > 5 {
       Button("+ \(ev.candidates.count - 5) autres") { model.filter = .candidates; openMain() }
         .buttonStyle(.plain).foregroundStyle(.secondary)
     }
+  }
+}
+
+private struct MenuShortcut: ButtonStyle {
+  func makeBody(configuration: Configuration) -> some View {
+    HStack {
+      configuration.label
+      Image(systemName: "chevron.right").font(.caption)
+    }
+    .font(.system(size: 13, weight: .semibold))
+    .foregroundStyle(.primary)
+    .padding(.horizontal, 10)
+    .padding(.vertical, 3)
+    .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 8))
+    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color(nsColor: .separatorColor)))
+    .contentShape(Rectangle())
+    .opacity(configuration.isPressed ? 0.75 : 1)
   }
 }

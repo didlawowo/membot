@@ -3,6 +3,7 @@ import MemBotCore
 import MemBotSystem
 
 struct MCPPanel: View {
+  @Environment(\.colorScheme) private var scheme
   let relays: [MCPRelay]
   let now: Date
   let query: String
@@ -90,7 +91,7 @@ struct MCPPanel: View {
     let age = now.timeIntervalSince1970 - Double(relay.id.startTime) / 1_000_000
     return HStack(spacing: 16) {
       Image(systemName: relay.integrated ? "lock.shield" : "cable.connector")
-        .font(.title2).foregroundStyle(relay.integrated ? Color.secondary : Color.accentColor)
+        .font(.title2).foregroundStyle(relay.integrated ? Color.secondary : UsagePalette.memory(scheme))
         .frame(width: 26)
       VStack(alignment: .leading, spacing: 5) {
         HStack {
