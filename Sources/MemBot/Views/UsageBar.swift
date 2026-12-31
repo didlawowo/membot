@@ -7,6 +7,10 @@ enum UsagePalette {
     scheme == .dark ? Color(red: 0.38, green: 0.90, blue: 0.71) : Color(red: 0.00, green: 0.37, blue: 0.29)
   }
 
+  static func warning(_ scheme: ColorScheme) -> Color {
+    scheme == .light ? Color(red: 0.53, green: 0.25, blue: 0) : Color(red: 0.98, green: 0.73, blue: 0.32)
+  }
+
   static func memory(_ scheme: ColorScheme) -> Color {
     scheme == .dark ? Color(red: 0.45, green: 0.77, blue: 1) : Color(red: 0.05, green: 0.30, blue: 0.66)
   }
@@ -20,7 +24,7 @@ struct UsageBar: View {
   private var color: Color {
     switch level {
     case .ok: UsagePalette.normal(scheme)
-    case .warn: scheme == .light ? Color(red: 0.61, green: 0.31, blue: 0) : Color(red: 0xf0 / 255, green: 0xa4 / 255, blue: 0x3a / 255)
+    case .warn: UsagePalette.warning(scheme)
     case .crit: scheme == .light ? Color(red: 0.73, green: 0.10, blue: 0.15) : Color(red: 0xe5 / 255, green: 0x48 / 255, blue: 0x4d / 255)
     }
   }

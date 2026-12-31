@@ -94,7 +94,7 @@ struct StatusCell: View {
     switch s {
     case .active: UsagePalette.normal(scheme)
     case .idle: .gray
-    case .candidate: Color(red: 0xf0 / 255, green: 0xa4 / 255, blue: 0x3a / 255)
+    case .candidate: UsagePalette.warning(scheme)
     }
   }
 

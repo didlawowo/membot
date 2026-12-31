@@ -42,7 +42,7 @@ struct CodePanel: View {
       Text("Mémoire actualisée en direct. Les terminaux sont estimés d’après leur dossier. Les services partagés sont exclus.")
         .font(.callout).foregroundStyle(.secondary)
       if failed {
-        Text("Relevé indisponible. Vérifiez que VS Code est ouvert puis actualisez les fenêtres.").foregroundStyle(.orange)
+        Text("Relevé indisponible. Vérifiez que VS Code est ouvert puis actualisez les fenêtres.").foregroundStyle(UsagePalette.warning(scheme))
       }
       Divider()
       if let selected {
