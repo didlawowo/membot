@@ -66,7 +66,7 @@ private func listen(_ port: UInt16) -> SocketInfo {
   let c = try #require(e.candidates.first)
   #expect(c.key.pid == 62480)
   #expect(c.totalFootprint == gs.first { $0.name == "claude" }!.node.totalFootprint)
-  #expect(c.reasons.contains("children idle"))
+  #expect(c.reasons.contains("enfants inactifs"))
   #expect(c.rootName == "claude" && !c.isOrphan)
   guard case .idle = e.statuses[94987] else { Issue.record("not idle"); return }
   #expect(e.statuses[62480] == .candidate(since: t0))
@@ -77,8 +77,8 @@ private func listen(_ port: UInt16) -> SocketInfo {
   var tr = ActivityTracker()
   run(&tr, 0, 300) { _ in ps }
   let c = try #require(eval(forest(ps), tr, at: 300).candidates.first)
-  #expect(c.reasons == ["parent gone", "CPU below 0.5% for 5 min", "no network or disk activity", "listens on 5173, no connections"])
-  #expect(c.shortReason == "parent gone · CPU below 0.5% for 5 min")
+  #expect(c.reasons == ["parent fermé", "Processeur sous 0.5% depuis 5 min", "aucune activité réseau ou disque", "écoute sur le port 5173, sans connexion"])
+  #expect(c.shortReason == "parent fermé · Processeur sous 0.5% depuis 5 min")
 }
 
 @Test func nonAIAppIsNeverCandidate() {

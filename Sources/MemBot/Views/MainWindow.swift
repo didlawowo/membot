@@ -4,7 +4,6 @@ import MemBotSystem
 
 struct MainWindow: View {
   @Environment(AppModel.self) private var model
-  @State private var query = ""
   @State private var selection: Int32?
   @State private var tableWidth: CGFloat = 1000
 
@@ -12,33 +11,38 @@ struct MainWindow: View {
     @Bindable var model = model
     Group {
       if let state = model.state {
-        GeometryReader { geo in
-          HStack(spacing: 0) {
-            ProcessTable(rows: rows(state), now: state.snapshot.time, selection: $selection)
-              .frame(width: clampedTableWidth(geo.size.width))
-            SplitHandle(width: $tableWidth, range: 460...max(460, geo.size.width - 300))
-            Group {
-              if let selection { DetailPanel(pid: selection, state: state).id(selection) }
-              else { Text("Select a process").foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity) }
+        if model.filter == .mcp {
+          MCPPanel(relays: model.relays, now: state.snapshot.time, query: model.search)
+        } else {
+          GeometryReader { geo in
+            HStack(spacing: 0) {
+              ProcessTable(rows: rows(state), now: state.snapshot.time, selection: $selection)
+                .frame(width: clampedTableWidth(geo.size.width))
+              SplitHandle(width: $tableWidth, range: 460...max(460, geo.size.width - 300))
+              Group {
+                if let selection { DetailPanel(pid: selection, state: state).id(selection) }
+                else { Text("Sélectionnez un processus").foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity) }
+              }
+              .frame(maxWidth: .infinity)
             }
-            .frame(maxWidth: .infinity)
           }
         }
       } else {
-        Text("Sampling…").foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
+        Text("Collecte en cours…").foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
       }
     }
     .frame(minWidth: 860, minHeight: 480)
-    .searchable(text: $query, prompt: "Search name, pid, port, folder…")
+    .searchable(text: $model.search, prompt: "Nom, PID, port, dossier…")
     .toolbar {
       ToolbarItem {
-        Picker("Filter", selection: $model.filter) {
-          Text("All").tag(FilterMode.all)
-          Text("Candidates · \(model.state?.evaluation.candidates.count ?? 0)").tag(FilterMode.candidates)
-          Text("AI tools").tag(FilterMode.aiTools)
+        Picker("Filtre", selection: $model.filter) {
+          Text("MCP (\(model.relays.count))").tag(FilterMode.mcp)
+          Text("Tous").tag(FilterMode.all)
+          Text("À examiner · \(model.state?.evaluation.candidates.count ?? 0)").tag(FilterMode.candidates)
+          Text("Outils IA").tag(FilterMode.aiTools)
         }.pickerStyle(.segmented)
       }
-      ToolbarItem { totals }
+      if model.filter != .mcp { ToolbarItem { totals } }
     }
     .onAppear { model.visibleSurfaces += 1 }
     .onDisappear { model.visibleSurfaces = max(0, model.visibleSurfaces - 1) }
@@ -49,7 +53,7 @@ struct MainWindow: View {
   }
 
   private func rows(_ state: MonitorState) -> [ProcessRow] {
-    let groups = filterForest(state.groups, query: query, mode: model.filter,
+    let groups = filterForest(state.groups, query: model.search, mode: model.filter,
                               candidatePIDs: Set(state.evaluation.candidates.map(\.key.pid)),
                               aiToolNames: model.settings.aiToolNames)
     return makeRows(groups, statuses: state.evaluation.statuses, cpu: state.cpuPercent)
