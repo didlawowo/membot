@@ -99,7 +99,11 @@ public actor Monitor {
     for s in sources.processes() {
       var args: [String]?, cwd: String?, socks: [SocketInfo]?
       if s.uid == ownerUID {
-        let d = details[s.key] ?? (sources.arguments(s.pid), sources.cwd(s.pid))
+        var d = details[s.key] ?? (sources.arguments(s.pid), sources.cwd(s.pid))
+        // A terminal can change project without replacing its shell.
+        if readSockets, details[s.key] != nil, ["zsh", "bash", "fish", "sh", "nu", "pwsh"].contains(s.name) {
+          d.1 = sources.cwd(s.pid)
+        }
         nextDetails[s.key] = d
         (args, cwd) = d
         socks = readSockets ? sources.sockets(s.pid) : sockets[s.key] ?? nil

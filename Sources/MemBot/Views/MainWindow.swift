@@ -47,6 +47,7 @@ struct MainWindow: View {
       }
       if model.filter != .mcp && model.filter != .vscode { ToolbarItem { totals } }
     }
+    .onChange(of: model.filter) { _, _ in model.search = "" }
     .onAppear { model.visibleSurfaces += 1 }
     .onDisappear { model.visibleSurfaces = max(0, model.visibleSurfaces - 1) }
   }
