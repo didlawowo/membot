@@ -16,7 +16,7 @@ struct UsageGraph: View {
     let mem = memAxis
     VStack(alignment: .leading, spacing: 8) {
       Chart(points, id: \.time) {
-        LineMark(x: .value("Time", $0.time), y: .value("MB", Double($0.footprint) / 1_048_576))
+        LineMark(x: .value("Heure", $0.time), y: .value("MB", Double($0.footprint) / 1_048_576))
           .foregroundStyle(Color(red: 0x5a / 255, green: 0xa9 / 255, blue: 1))
       }
       .chartXScale(domain: domain)
@@ -25,7 +25,7 @@ struct UsageGraph: View {
       .chartYAxis { valueAxis(mem.marks) { formatBytes(UInt64($0 * 1_048_576)) } }
       .frame(height: 80)
       Chart(points, id: \.time) {
-        LineMark(x: .value("Time", $0.time), y: .value("CPU %", $0.cpuPercent))
+        LineMark(x: .value("Heure", $0.time), y: .value("CPU %", $0.cpuPercent))
           .foregroundStyle(Color(red: 0x3f / 255, green: 0xb9 / 255, blue: 0x6b / 255))
       }
       .chartXScale(domain: domain)
@@ -33,7 +33,7 @@ struct UsageGraph: View {
       .chartYScale(domain: Self.inset(0...cpuTop))
       .chartYAxis { valueAxis([0, cpuTop / 2, cpuTop]) { "\(Int($0.rounded()))%" } }
       .frame(height: 70)
-      Text("memory \(footprint.map(formatBytes) ?? "not available") · CPU \(points.last.map { "\(Int($0.cpuPercent.rounded()))%" } ?? "not available")")
+      Text("mémoire \(footprint.map(formatBytes) ?? "indisponible") · CPU \(points.last.map { "\(Int($0.cpuPercent.rounded()))%" } ?? "indisponible")")
         .font(.caption).foregroundStyle(.secondary)
     }
     .padding(6).background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 6))

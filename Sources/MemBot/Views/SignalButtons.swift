@@ -12,19 +12,19 @@ struct SignalButtons: View {
   var body: some View {
     VStack(alignment: .trailing, spacing: 2) {
       HStack(spacing: 4) {
-        Button(compact ? "Term" : "Send SIGTERM") { model.send(SIGTERM, to: key) }
-        Button(compact ? "Kill" : "Send SIGKILL") { confirmKill = true }
+        Button(compact ? "Arrêter" : "Demander l’arrêt") { model.send(SIGTERM, to: key) }
+        Button(compact ? "Forcer" : "Forcer l’arrêt") { confirmKill = true }
           .tint(.red)
       }
       .controlSize(.small)
       .disabled(!canSignal)
-      .help(canSignal ? "" : "MemBot can only signal your own processes.")
+      .help(canSignal ? "" : "Vous pouvez arrêter uniquement vos propres processus.")
       if let msg = model.signalMessages[key] {
         Text(msg).font(.caption2).foregroundStyle(.secondary)
       }
     }
-    .confirmationDialog("Kill \(name) (pid \(key.pid))?", isPresented: $confirmKill) {
-      Button("Kill", role: .destructive) { model.send(SIGKILL, to: key) }
+    .confirmationDialog("Forcer l’arrêt de \(name) (pid \(key.pid))?", isPresented: $confirmKill) {
+      Button("Forcer", role: .destructive) { model.send(SIGKILL, to: key) }
     }
   }
 }

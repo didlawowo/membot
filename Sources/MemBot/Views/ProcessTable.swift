@@ -33,7 +33,7 @@ func makeRows(_ groups: [RootGroup], statuses: [Int32: ProcessStatus], cpu: [Int
   return groups.map { g in
     var suffix = "· \(g.node.descendantCount)"
     if let cwd = g.cwd { suffix += " · \(tilde(cwd))" }
-    if g.kind == .orphan { suffix = "\(g.node.pid) · no parent" + (g.lastKnownRoot.map { " · was under \($0)" } ?? "") }
+    if g.kind == .orphan { suffix = "\(g.node.pid) · sans parent" + (g.lastKnownRoot.map { " · ancien parent : \($0)" } ?? "") }
     return ProcessRow(id: g.node.pid, key: g.node.sample?.key, name: g.name,
                       suffix: g.kind != .orphan && g.node.descendantCount == 0 && g.cwd == nil ? "" : suffix,
                       footprint: g.node.totalFootprint, cpuPercent: g.node.totalCPUPercent,
@@ -57,20 +57,20 @@ struct ProcessTable: View {
 
   var body: some View {
     Table(sorted(rows, order), children: \.children, selection: $selection, sortOrder: $order) {
-      TableColumn("Process", value: \.name) { r in
+      TableColumn("Processus", value: \.name) { r in
         HStack(spacing: 4) {
           Text(r.name).lineLimit(1).layoutPriority(1)
           if !r.suffix.isEmpty { Text(r.suffix).foregroundStyle(.secondary).lineLimit(1) }
         }
       }
       .width(min: 160, ideal: 320)
-      TableColumn("Memory", value: \.footprint) { r in Text(formatBytes(r.footprint)).monospacedDigit() }
+      TableColumn("Mémoire", value: \.footprint) { r in Text(formatBytes(r.footprint)).monospacedDigit() }
         .width(88)
       TableColumn("CPU", value: \.cpuPercent) { r in Text("\(Int(r.cpuPercent.rounded()))%").monospacedDigit() }
         .width(60)
       TableColumn("Ports") { r in Text(r.ports).lineLimit(1) }
         .width(66)
-      TableColumn("Status") { r in StatusCell(status: r.status, now: now) }
+      TableColumn("État") { r in StatusCell(status: r.status, now: now) }
         .width(110)
     }
   }
@@ -99,9 +99,9 @@ struct StatusCell: View {
 
   private func label(_ s: ProcessStatus) -> String {
     switch s {
-    case .active: "active"
-    case .idle(let since): "idle \(formatDuration(now.timeIntervalSince(since)))"
-    case .candidate: "candidate"
+    case .active: "actif"
+    case .idle(let since): "inactif depuis \(formatDuration(now.timeIntervalSince(since)))"
+    case .candidate: "à examiner"
     }
   }
 }

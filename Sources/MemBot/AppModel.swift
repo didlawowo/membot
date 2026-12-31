@@ -6,7 +6,9 @@ import MemBotSystem
 @MainActor @Observable
 final class AppModel {
   var state: MonitorState?
-  var filter: FilterMode = .all
+  var filter: FilterMode = .mcp
+  var relays: [MCPRelay] = []
+  var search = ""
   var visibleSurfaces = 0 {
     didSet { if oldValue == 0, visibleSurfaces > 0 { nap?.cancel() } } // wake the loop so an opened surface gets fresh data
   }
@@ -46,6 +48,7 @@ final class AppModel {
         await self.monitor.setVisible(self.visibleSurfaces > 0)
         let next = await self.monitor.tick()
         self.state = next
+        self.relays = MCPRelay.detect(next.snapshot.processes, owner: getuid())
         let seconds = self.visibleSurfaces > 0 ? 1 : 5
         let nap = Task { _ = try? await Task.sleep(for: .seconds(seconds)) }
         self.nap = nap
@@ -61,10 +64,10 @@ final class AppModel {
   func send(_ signal: Int32, to key: ProcessKey) {
     switch sendSignal(signal, to: key) {
     case .sent: signalMessages[key] = nil
-    case .processChanged: signalMessages[key] = "Process changed. Signal not sent."
-    case .notPermitted: signalMessages[key] = "Not permitted."
-    case .noSuchProcess: signalMessages[key] = "Process already ended."
-    case .failed(let e): signalMessages[key] = "Failed (errno \(e))."
+    case .processChanged: signalMessages[key] = "Processus remplacé, arrêt annulé."
+    case .notPermitted: signalMessages[key] = "Autorisation refusée."
+    case .noSuchProcess: signalMessages[key] = "Processus déjà terminé."
+    case .failed(let e): signalMessages[key] = "Échec (erreur \(e))."
     }
   }
 }

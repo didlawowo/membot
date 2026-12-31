@@ -72,15 +72,15 @@ private func reasons(_ n: ProcessNode, _ s: ProcessSample, _ g: RootGroup, idle:
                      _ settings: MemBotSettings) -> [String] {
   var r: [String] = []
   if g.kind == .orphan {
-    r.append("parent gone")
-    if let root = g.lastKnownRoot { r.append("was under \(root)") }
+    r.append("parent fermé")
+    if let root = g.lastKnownRoot { r.append("ancien parent : \(root)") }
   }
-  r.append("CPU below \(String(format: "%g", settings.cpuActivePercent))% for \(formatDuration(idle))")
-  if s.diskBytes != nil, s.sockets != nil { r.append("no network or disk activity") }
-  if !n.children.isEmpty { r.append("children idle") }
+  r.append("Processeur sous \(String(format: "%g", settings.cpuActivePercent))% depuis \(formatDuration(idle))")
+  if s.diskBytes != nil, s.sockets != nil { r.append("aucune activité réseau ou disque") }
+  if !n.children.isEmpty { r.append("enfants inactifs") }
   let socks = s.sockets ?? []
   let connected = Set(socks.filter { !$0.isListening }.map(\.localPort))
   let ports = Set(socks.filter { $0.isListening && !connected.contains($0.localPort) }.map(\.localPort)).sorted()
-  r += ports.map { "listens on \($0), no connections" }
+  r += ports.map { "écoute sur le port \($0), sans connexion" }
   return r
 }

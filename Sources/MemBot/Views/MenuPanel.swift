@@ -15,19 +15,19 @@ struct MenuPanel: View {
       if let state = model.state {
         content(state)
       } else {
-        Text("Sampling…").foregroundStyle(.secondary)
+        Text("Collecte en cours…").foregroundStyle(.secondary)
       }
       Divider().padding(.top, 4)
       HStack {
-        Button("Open MemBot window…") { openMain() }
+        Button("Ouvrir MemBot…") { openMain() }
         Spacer()
-        SettingsLink { Text("Settings…") }
-        Button("Quit MemBot") { NSApp.terminate(nil) }
+        SettingsLink { Text("Réglages…") }
+        Button("Quitter MemBot") { NSApp.terminate(nil) }
       }.buttonStyle(.plain).foregroundStyle(.secondary)
     }
     .font(.system(size: 12))
     .padding(.horizontal, 14).padding(.vertical, 12)
-    .frame(width: 340)
+    .frame(width: 380)
     .onAppear {
       model.visibleSurfaces += 1
       order = candidateKeys
@@ -62,12 +62,20 @@ struct MenuPanel: View {
     let sys = state.snapshot.system
     let memPct = sys.memTotal == 0 ? 0 : Double(sys.memUsed) / Double(sys.memTotal) * 100
     let s = model.settings
-    row(Text("Memory"), memoryLine(sys))
+    row(Text("Mémoire"), memoryLine(sys))
     UsageBar(percent: memPct, level: usageLevel(memPct, warnAt: s.warnPercent, critAt: s.critPercent))
     row(Text("CPU"), "\(Int(sys.cpuPercent.rounded()))%").padding(.top, 4)
     UsageBar(percent: sys.cpuPercent, level: usageLevel(sys.cpuPercent, warnAt: s.warnPercent, critAt: s.critPercent))
 
-    header("TOP MEMORY (ROOT + CHILDREN)")
+    Button {
+      model.search = ""
+      model.filter = .mcp
+      openMain()
+    } label: {
+      row(Label("Gérer les relais MCP", systemImage: "cable.connector"), String(model.relays.count))
+        .padding(.vertical, 5).contentShape(Rectangle())
+    }.buttonStyle(.plain).foregroundStyle(Color.accentColor)
+    header("MÉMOIRE PAR GROUPE")
     ForEach(state.groups.prefix(6)) { g in
       let open = expanded.contains(g.id)
       Button {
@@ -86,9 +94,9 @@ struct MenuPanel: View {
     }
 
     let ev = state.evaluation
-    header("CANDIDATES FOR REMOVAL · \(ev.candidates.count)")
+    header("À EXAMINER · \(ev.candidates.count)")
     if let w = ev.warmup {
-      Text("watching · \(Int(w.elapsed / 60)) of \(Int(w.needed / 60)) min").foregroundStyle(.secondary)
+      Text("Observation · \(Int(w.elapsed / 60)) sur \(Int(w.needed / 60)) min").foregroundStyle(.secondary)
     }
     ForEach(stable(ev.candidates).prefix(5)) { c in
       VStack(alignment: .leading, spacing: 2) {
@@ -105,7 +113,7 @@ struct MenuPanel: View {
       .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
     }
     if ev.candidates.count > 5 {
-      Button("+ \(ev.candidates.count - 5) more") { model.filter = .candidates; openMain() }
+      Button("+ \(ev.candidates.count - 5) autres") { model.filter = .candidates; openMain() }
         .buttonStyle(.plain).foregroundStyle(.secondary)
     }
   }

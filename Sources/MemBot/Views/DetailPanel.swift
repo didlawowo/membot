@@ -21,23 +21,23 @@ private struct Seen {
   init(_ s: ProcessSample, _ state: MonitorState) {
     sample = s
     if let c = state.evaluation.candidates.first(where: { $0.key == s.key }) {
-      reasonsTitle = "Why it is a candidate"; reasons = c.reasons
+      reasonsTitle = "Motifs de la sélection"; reasons = c.reasons
     } else {
-      reasonsTitle = "Status"
+      reasonsTitle = "État"
       switch state.evaluation.statuses[s.pid] {
-      case .active: reasons = ["Active"]
-      case .idle(let since): reasons = ["Idle for \(formatDuration(state.snapshot.time.timeIntervalSince(since)))"]
-      case .candidate, nil: reasons = ["not available"]
+      case .active: reasons = ["Actif"]
+      case .idle(let since): reasons = ["Inactif depuis \(formatDuration(state.snapshot.time.timeIntervalSince(since)))"]
+      case .candidate, nil: reasons = ["indisponible"]
       }
     }
     let found = Seen.locate(s.pid, state.groups)
     let group = found?.0
     let orphan = group?.kind == .orphan && found?.1.pid == group?.node.pid // only the orphan root lost its parent
     root = group.map { g in tilde([g.name, g.cwd].compactMap { $0 }.joined(separator: " · ")) }
-      .map { r in orphan ? (group?.lastKnownRoot.map { "was under \($0)" } ?? r) : r } ?? "not available"
-    parent = orphan ? "parent gone" : state.snapshot.processes[s.ppid].map { "\($0.name) \($0.pid)" } ?? "none"
+      .map { r in orphan ? (group?.lastKnownRoot.map { "ancien parent : \($0)" } ?? r) : r } ?? "indisponible"
+    parent = orphan ? "parent fermé" : state.snapshot.processes[s.ppid].map { "\($0.name) \($0.pid)" } ?? "aucun"
     let kids = found?.1.children ?? []
-    children = kids.isEmpty ? "none" : "\(kids.count): " + kids.prefix(5).map { $0.sample?.name ?? "pid \($0.pid)" }.joined(separator: ", ")
+    children = kids.isEmpty ? "aucun" : "\(kids.count): " + kids.prefix(5).map { $0.sample?.name ?? "pid \($0.pid)" }.joined(separator: ", ")
   }
 
   static func locate(_ pid: Int32, _ groups: [RootGroup]) -> (RootGroup, ProcessNode)? {
@@ -71,7 +71,7 @@ struct DetailPanel: View {
       VStack(alignment: .leading, spacing: 14) {
         if pid == -1 { background }
         else if let s = shown { process(s, ended: live == nil) }
-        else { Text("process ended").foregroundStyle(.secondary) }
+        else { Text("processus terminé").foregroundStyle(.secondary) }
       }
       .padding(16)
       .frame(maxWidth: .infinity, alignment: .leading)
@@ -89,10 +89,10 @@ struct DetailPanel: View {
   @ViewBuilder private var background: some View {
     if let g = state.groups.first(where: { $0.kind == .backgroundServices }) {
       Text(g.name).font(.title3.bold())
-      Text("\(g.node.descendantCount) processes · \(formatBytes(g.node.totalFootprint)) · CPU \(Int(g.node.totalCPUPercent.rounded()))%")
+      Text("\(g.node.descendantCount) processus · \(formatBytes(g.node.totalFootprint)) · CPU \(Int(g.node.totalCPUPercent.rounded()))%")
         .foregroundStyle(.secondary)
     } else {
-      Text("process ended").foregroundStyle(.secondary)
+      Text("processus terminé").foregroundStyle(.secondary)
     }
   }
 
@@ -101,27 +101,27 @@ struct DetailPanel: View {
     let start = Date(timeIntervalSince1970: Double(s.key.startTime) / 1_000_000)
     VStack(alignment: .leading, spacing: 2) {
       Text(s.name).font(.title3.bold())
-      Text("pid \(s.pid) · \(owner(s.uid)) · started \(startFormatter.string(from: start)) (\(formatDuration(state.snapshot.time.timeIntervalSince(start))) ago)")
+      Text("pid \(s.pid) · \(owner(s.uid)) · démarré à \(startFormatter.string(from: start)) (\(formatDuration(state.snapshot.time.timeIntervalSince(start))))")
         .foregroundStyle(.secondary)
-      if ended { Text("process ended").foregroundStyle(.red) }
+      if ended { Text("processus terminé").foregroundStyle(.red) }
     }
-    section("Memory and CPU, last 10 min") { graph(v) }
-    section("Command") {
-      kv("Command", s.arguments.map { $0.joined(separator: " ") } ?? "not available", mono: true)
-      kv("Folder", s.cwd.map(tilde) ?? "not available", mono: true)
+    section("Mémoire et processeur sur 10 min") { graph(v) }
+    section("Commande") {
+      kv("Commande", s.arguments.map { $0.joined(separator: " ") } ?? "indisponible", mono: true)
+      kv("Dossier", s.cwd.map(tilde) ?? "indisponible", mono: true)
     }
-    section("Family") {
-      kv("Root", v.root); kv("Parent", v.parent); kv("Children", v.children)
+    section("Hiérarchie") {
+      kv("Racine", v.root); kv("Parent", v.parent); kv("Enfants", v.children)
     }
-    section("Ports and connections") {
+    section("Ports et connexions") {
       if let socks = s.sockets {
         let listens = socks.filter(\.isListening)
         let conns = socks.filter { !$0.isListening }
-        kv("Listens", listens.isEmpty ? "none" : listens.map(addr).joined(separator: "\n"), mono: true)
-        kv("Connections", conns.isEmpty ? "none" : conns.map { c in
+        kv("En écoute", listens.isEmpty ? "aucun" : listens.map(addr).joined(separator: "\n"), mono: true)
+        kv("Connexions", conns.isEmpty ? "aucun" : conns.map { c in
           "\(addr(c)) → \(c.remoteAddress ?? "?"):\(c.remotePort.map(String.init) ?? "?")" }.joined(separator: "\n"), mono: true)
       } else {
-        kv("Listens", "not available"); kv("Connections", "not available")
+        kv("En écoute", "indisponible"); kv("Connexions", "indisponible")
       }
     }
     section(v.reasonsTitle) {
