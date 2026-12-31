@@ -11,7 +11,9 @@ struct MainWindow: View {
     @Bindable var model = model
     Group {
       if let state = model.state {
-        if model.filter == .mcp {
+        if model.filter == .vscode {
+          CodePanel(state: state, query: model.search)
+        } else if model.filter == .mcp {
           MCPPanel(relays: model.relays, now: state.snapshot.time, query: model.search)
         } else {
           GeometryReader { geo in
@@ -37,13 +39,15 @@ struct MainWindow: View {
       ToolbarItem {
         Picker("Filtre", selection: $model.filter) {
           Text("MCP (\(model.relays.count))").tag(FilterMode.mcp)
+          Text("VS Code").tag(FilterMode.vscode)
           Text("Tous").tag(FilterMode.all)
           Text("À examiner · \(model.state?.evaluation.candidates.count ?? 0)").tag(FilterMode.candidates)
           Text("Outils IA").tag(FilterMode.aiTools)
         }.pickerStyle(.segmented)
       }
-      if model.filter != .mcp { ToolbarItem { totals } }
+      if model.filter != .mcp && model.filter != .vscode { ToolbarItem { totals } }
     }
+    .onChange(of: model.filter) { _, _ in model.search = "" }
     .onAppear { model.visibleSurfaces += 1 }
     .onDisappear { model.visibleSurfaces = max(0, model.visibleSurfaces - 1) }
   }
@@ -64,7 +68,7 @@ struct MainWindow: View {
       let s = model.settings
       let memPct = sys.memTotal == 0 ? 0 : Double(sys.memUsed) / Double(sys.memTotal) * 100
       HStack(spacing: 8) {
-        Text("Memory \(memoryLine(sys))").monospacedDigit()
+        Text("Mémoire \(memoryLine(sys))").monospacedDigit()
         UsageBar(percent: memPct, level: usageLevel(memPct, warnAt: s.warnPercent, critAt: s.critPercent)).frame(width: 70)
         Text("CPU \(Int(sys.cpuPercent.rounded()))%").monospacedDigit()
         UsageBar(percent: sys.cpuPercent, level: usageLevel(sys.cpuPercent, warnAt: s.warnPercent, critAt: s.critPercent)).frame(width: 70)

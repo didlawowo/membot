@@ -1,13 +1,13 @@
 import Foundation
 
-public enum FilterMode: Sendable { case all, candidates, aiTools, mcp }
+public enum FilterMode: Sendable { case all, candidates, aiTools, mcp, vscode }
 
 public func filterForest(_ groups: [RootGroup], query: String, mode: FilterMode,
                          candidatePIDs: Set<Int32>, aiToolNames: [String]) -> [RootGroup] {
   var gs = groups
   switch mode {
   case .all: break
-  case .mcp: return [] // Flat list rendered independently of the tree.
+  case .mcp, .vscode: return [] // Flat list rendered independently of the tree.
   case .candidates:
     gs = gs.compactMap { g in prune(g.node) { candidatePIDs.contains($0.pid) }.map { with(g, $0) } }
   case .aiTools:
